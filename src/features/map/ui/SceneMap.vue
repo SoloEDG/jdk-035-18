@@ -1,14 +1,25 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { ChevronUp, Cpu, Flag, Radio, ScanLine } from "lucide-vue-next";
+import { ChevronUp, Cpu, Flag, Radio, ScanLine, DoorClosed, DoorOpen } from "lucide-vue-next";
 import { cellKey, sameCell, type Cell, type Direction } from "@/shared/grid";
 import type { GuardMode, Level } from "@/shared/world";
+import type { DoorPhase } from "@/features/lockdown";
+
+interface MapDoor {
+  readonly id: string;
+  readonly label: string;
+  readonly cell: Cell;
+  readonly phase: DoorPhase;
+  readonly progress: number;
+  readonly blockedBy: string | null;
+}
 
 const props = defineProps<{
   level: Level;
   player: { cell: Cell; facing: Direction };
   guards: readonly { id: string; cell: Cell; facing: Direction; mode: GuardMode; target: Cell | null }[];
   visibility: Set<string>;
+  doors: readonly MapDoor[];
   secured: boolean;
 }>();
 
@@ -18,6 +29,7 @@ const cells = computed(() => props.level.tiles.map((tile, i) => {
   const key = cellKey(cell);
   return {
     key, tile, guard: props.guards.find((guard) => sameCell(guard.cell, cell)),
+    door: props.doors.find((entry) => sameCell(entry.cell, cell)),
     signal: props.guards.some((guard) => guard.target && sameCell(guard.target, cell)),
     visible: props.visibility.has(key),
     player: sameCell(props.player.cell, cell),
@@ -36,9 +48,19 @@ const cells = computed(() => props.level.tiles.map((tile, i) => {
       <span v-for="row in level.rows" :key="row">{{ String.fromCharCode(64 + row) }}</span>
     </div>
     <div class="map-grid" :style="{ '--columns': level.columns }" role="img" :aria-label="`行动地图，玩家位于 ${String.fromCharCode(65 + player.cell.y)}${player.cell.x + 1}`">
-      <div v-for="cell in cells" :key="cell.key" class="tile" :class="[cell.tile, { 'in-sight': cell.visible }]"
-        :data-cell="cell.key" :data-terrain="cell.tile" :data-visible="cell.visible || undefined">
+      <div v-for="cell in cells" :key="cell.key" class="tile" :class="[cell.tile, { 'in-sight': cell.visible, 'door-tile': cell.door }]"
+        :data-cell="cell.key" :data-terrain="cell.tile" :data-visible="cell.visible || undefined"
+        :data-door-phase="cell.door?.phase">
         <i v-if="cell.tile === 'shelf'" class="shelf-lines" aria-hidden="true" />
+        <template v-if="cell.door">
+          <span class="door-glyph" :class="cell.door.phase">
+            <component :is="cell.door.phase === 'open' || cell.door.phase === 'opening' ? DoorOpen : DoorClosed" :size="17" />
+          </span>
+          <span class="door-tag">{{ cell.door.id }}</span>
+          <span v-if="cell.door.phase === 'closing' || cell.door.phase === 'opening'" class="door-mini-progress">
+            <i v-for="tick in 2" :key="tick" :class="{ done: cell.door.progress >= tick }" />
+          </span>
+        </template>
         <ScanLine v-if="cell.exit" class="tile-icon exit-marker" :class="{ ready: secured }" />
         <Flag v-if="cell.exit" class="tile-icon exit-flag" :class="{ ready: secured }" />
         <Cpu v-if="cell.objective" class="tile-icon objective-marker" />

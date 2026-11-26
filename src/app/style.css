@@ -106,6 +106,56 @@ h2 { font-size: 14px; font-weight: 650; }
 .log-section time { color: var(--muted); }
 .outcome { padding: 9px 11px; margin-top: 12px; border: 1px solid currentColor; color: var(--cyan); font-size: 14px; }
 .outcome.caught { color: var(--warn); }
+
+/* 受控门与封控面板 */
+.tile.door-tile { background: #22303a; border-color: #3f5d6e; }
+.tile.door-tile[data-door-phase="closed"] { background: #43322b; border-color: #8a5a45; }
+.tile.door-tile[data-door-phase="closing"] { background: repeating-linear-gradient(90deg,#3a3a30 0 3px,#2c3128 3px 6px); }
+.tile.door-tile[data-door-phase="opening"] { background: repeating-linear-gradient(90deg,#2c3a36 0 3px,#24322f 3px 6px); }
+.door-glyph { position: absolute; inset: 0; display: grid; place-items: center; color: var(--cyan); z-index: 1; }
+.door-glyph.closed { color: var(--warn); }
+.door-glyph.closing, .door-glyph.opening { color: #e8d49a; }
+.door-tag { position: absolute; right: 2px; bottom: 1px; font-size: 8px; color: var(--muted); z-index: 1; }
+.door-mini-progress { position: absolute; left: 12%; right: 12%; bottom: 14%; display: flex; gap: 2px; z-index: 1; }
+.door-mini-progress i { flex: 1; height: 2px; background: #4a5550; }
+.door-mini-progress i.done { background: var(--lime); }
+
+.lockdown-section .power-budget { display: inline-flex; align-items: center; gap: 5px; color: var(--lime); font-size: 13px; }
+.power-track { display: flex; gap: 6px; margin: 11px 0 14px; }
+.power-cell { flex: 1; height: 14px; border: 1px solid #46514c; background: #232a28; }
+.power-cell.live { background: var(--lime); border-color: var(--lime); box-shadow: 0 0 6px #d9f18755; }
+.door-list { display: grid; gap: 9px; }
+.door-row { border: 1px solid var(--edge); padding: 9px 10px; background: #181d1e; display: grid; gap: 6px; }
+.door-row[data-phase="closed"] { border-color: #7a4f3e; }
+.door-row[data-phase="closing"], .door-row[data-phase="opening"] { border-color: #6d6539; }
+.door-head { display: flex; align-items: center; gap: 7px; color: var(--cyan); }
+.door-head .door-name { font-size: 13px; }
+.door-head small { color: var(--muted); font-size: 10px; font-weight: 400; }
+.door-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+.door-phase { padding: 1px 6px; border: 1px solid var(--edge); }
+.door-phase.closed { color: var(--warn); border-color: #7a4f3e; }
+.door-phase.closing, .door-phase.opening { color: #e8d49a; border-color: #6d6539; }
+.door-progress { display: flex; gap: 4px; }
+.door-progress i { flex: 1; height: 3px; background: #39433f; }
+.door-progress i.done { background: var(--lime); }
+.door-block { display: flex; align-items: center; gap: 5px; color: var(--warn); font-size: 11px; }
+.plan-box { margin-top: 13px; border: 1px solid #46514c; padding: 11px 10px; background: #1a2120; display: grid; gap: 8px; }
+.plan-box[data-status="delay"] { border-color: #7a6a3e; }
+.plan-box[data-status="stalled"] { border-color: #7a4f3e; }
+.plan-head { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--lime); }
+.plan-head small { margin-left: auto; color: var(--muted); font-size: 11px; }
+.plan-reason, .plan-intercept { font-size: 11px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.plan-intercept b { color: var(--cyan); }
+.conflict-box { display: flex; gap: 8px; border: 1px dashed #8a5a45; padding: 8px; color: var(--warn); font-size: 11px; background: #2a201d; }
+.conflict-box ul { display: grid; gap: 4px; margin-top: 4px; padding-left: 12px; list-style: disc; }
+.timeline { display: grid; gap: 7px; max-height: 190px; overflow-y: auto; }
+.timeline li { display: grid; grid-template-columns: 34px 1fr; gap: 7px; font-size: 11px; }
+.timeline time { color: var(--muted); }
+.timeline-body { display: grid; gap: 2px; }
+.timeline-cmd { color: var(--cyan); }
+.timeline-cmd.idle { color: var(--muted); }
+.timeline small { color: var(--muted); font-size: 10px; }
+.lockdown-idle { margin-top: 12px; font-size: 11px; color: var(--muted); }
 @media (max-width: 920px) {
   .masthead-inner, .workspace { padding-inline: 20px; }
   .workspace-columns { gap: 13px; grid-template-columns: minmax(0, 1fr) minmax(204px, .48fr); }
@@ -122,6 +172,7 @@ h2 { font-size: 14px; font-weight: 650; }
   .tile.shelf { border-width: 1px; }
   .unit { font-size: 8px; }
   .telemetry { display: grid; grid-template-columns: 1fr 1fr; }
+  .lockdown-section { grid-column: 1 / -1; }
   .status-section { padding: 12px; }
   .status-section:nth-child(2) { border-top: 0; }
   .status-section:nth-child(even) { border-left: 1px solid var(--edge); }

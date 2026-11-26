@@ -1,4 +1,4 @@
-import { addCell, directions, type Cell } from "@/shared/grid";
+import { addCell, cellKey, directions, type Cell } from "@/shared/grid";
 import type { Level } from "@/shared/world";
 import { terrainRules } from "../model/terrain";
 
@@ -7,12 +7,12 @@ export function terrainAt(level: Level, cell: Cell) {
   return level.tiles[cell.y * level.columns + cell.x] ?? "wall";
 }
 
-export function isWalkable(level: Level, cell: Cell) {
-  return terrainRules[terrainAt(level, cell)].passable;
+export function isWalkable(level: Level, cell: Cell, blocked: ReadonlySet<string> = new Set()) {
+  return terrainRules[terrainAt(level, cell)].passable && !blocked.has(cellKey(cell));
 }
 
-export function neighbors(level: Level, cell: Cell) {
+export function neighbors(level: Level, cell: Cell, blocked: ReadonlySet<string> = new Set()) {
   return Object.values(directions)
     .map((direction) => addCell(cell, direction))
-    .filter((candidate) => isWalkable(level, candidate));
+    .filter((candidate) => isWalkable(level, candidate, blocked));
 }

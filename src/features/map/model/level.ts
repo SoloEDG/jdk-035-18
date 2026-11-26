@@ -5,19 +5,19 @@ const blueprint = [
   "##################",
   "#.....#..........#",
   "#.SS..#..MMM.....#",
-  "#.SS.....MMM..T..#",
+  "#.SS...D.MMM..T..#",
   "#.....##.....#...#",
   "###M####.....#...#",
-  "#...M....###.....#",
-  "#...M....#....SS.#",
-  "#...MMM..#....SS.#",
-  "#..#.........#...#",
+  "#...M.#..###.....#",
+  "#...M.#..#....SS.#",
+  "#...MM#..#....SS.#",
+  "#..#...D.....#...#",
   "#P.####.~~~..#..E#",
   "##################"
 ];
 
 const terrainByCode: Record<string, Terrain> = {
-  "#": "wall", "S": "shelf", "M": "metal", "~": "mat"
+  "#": "wall", "S": "shelf", "M": "metal", "~": "mat", "D": "door"
 };
 
 function findMarker(code: string): Cell {
@@ -40,7 +40,7 @@ export const archive: Level = {
   objective: findMarker("T"),
   exit: findMarker("E"),
   routes: [
-    { id: "A", label: "回廊岗", facing: "east", points: [{ x: 7, y: 6 }, { x: 8, y: 6 }, { x: 8, y: 8 }, { x: 5, y: 8 }, { x: 5, y: 6 }] },
+    { id: "A", label: "回廊岗", facing: "east", points: [{ x: 7, y: 6 }, { x: 8, y: 6 }, { x: 8, y: 8 }, { x: 7, y: 8 }] },
     { id: "B", label: "档案岗", facing: "east", points: [{ x: 9, y: 2 }, { x: 13, y: 2 }, { x: 13, y: 3 }, { x: 9, y: 3 }] }
   ]
 };

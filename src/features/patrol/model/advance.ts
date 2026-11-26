@@ -5,7 +5,7 @@ import { nextStep } from "../lib/path";
 
 const sweep: readonly Direction[] = ["north", "east", "south", "west"];
 
-function advanceOne(level: Level, guard: Guard, occupied: Set<string>): Guard {
+function advanceOne(level: Level, guard: Guard, occupied: Set<string>, blocked: ReadonlySet<string>): Guard {
   if (guard.mode === "search") {
     const facing = sweep[(sweep.indexOf(guard.facing) + 1) % sweep.length];
     if (guard.searchLeft > 1) return { ...guard, facing, searchLeft: guard.searchLeft - 1 };
@@ -14,7 +14,7 @@ function advanceOne(level: Level, guard: Guard, occupied: Set<string>): Guard {
   const patrolling = guard.mode === "patrol";
   const investigating = guard.mode === "investigate";
   const destination = (investigating ? guard.target : guard.route.points[guard.nextPoint]) ?? guard.cell;
-  const cell = nextStep(level, guard.cell, destination, occupied);
+  const cell = nextStep(level, guard.cell, destination, occupied, blocked);
   const facing = sameCell(guard.cell, cell) ? guard.facing : facingBetween(guard.cell, cell);
   if (!sameCell(cell, destination)) return { ...guard, cell, facing };
   if (investigating) return { ...guard, cell, facing, mode: "search", searchLeft: 2 };
@@ -22,11 +22,11 @@ function advanceOne(level: Level, guard: Guard, occupied: Set<string>): Guard {
     target: patrolling ? guard.target : null };
 }
 
-export function advanceGuards(level: Level, guards: readonly Guard[]): Guard[] {
+export function advanceGuards(level: Level, guards: readonly Guard[], blocked: ReadonlySet<string> = new Set()): Guard[] {
   const occupied = new Set(guards.map((guard) => cellKey(guard.cell)));
   return guards.map((guard) => {
     occupied.delete(cellKey(guard.cell));
-    const moved = advanceOne(level, guard, occupied);
+    const moved = advanceOne(level, guard, occupied, blocked);
     occupied.add(cellKey(moved.cell));
     return moved;
   });

@@ -5,6 +5,7 @@ import { archive, MapLegend, SceneMap } from "@/features/map";
 import { keyboardIntent, PlayerControls } from "@/features/player";
 import { PatrolPanel } from "@/features/patrol";
 import { AlertPanel, visibleCells } from "@/features/alert";
+import { LockdownPanel } from "@/features/lockdown";
 import { EventLog, MissionPanel, phaseLabels } from "@/features/mission";
 import type { Command, Stance } from "@/shared/world";
 import { applyCommand, startSession } from "./session";
@@ -15,6 +16,14 @@ const mapGuards = computed(() => session.value.guards.map((guard) => ({
   id: guard.route.id, cell: guard.cell, facing: guard.facing, mode: guard.mode, target: guard.target
 })));
 const visibility = computed(() => visibleCells(archive, mapGuards.value));
+const mapDoors = computed(() => session.value.lockdown.doors.map((door) => ({
+  id: door.spec.id,
+  label: door.spec.label,
+  cell: door.spec.cell,
+  phase: door.phase,
+  progress: door.progress,
+  blockedBy: door.blockedBy
+})));
 
 function send(command: Command) {
   session.value = applyCommand(session.value, command);
@@ -52,7 +61,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKeydown));
     <div class="workspace-columns">
       <section class="board" aria-label="行动区">
         <SceneMap :level="archive" :player="session.actor" :guards="mapGuards" :visibility="visibility"
-          :secured="session.objective.securedAt !== null" />
+          :doors="mapDoors" :secured="session.objective.securedAt !== null" />
         <MapLegend />
         <PlayerControls :actor="session.actor" :finished="finished" @command="send" @stance="setStance" />
         <p v-if="finished" class="outcome" :class="session.objective.phase" role="status">{{ phaseLabels[session.objective.phase] }}</p>
@@ -60,6 +69,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKeydown));
       <aside class="telemetry" aria-label="任务情报">
         <MissionPanel :objective="session.objective" />
         <AlertPanel :readings="session.readings" />
+        <LockdownPanel :lockdown="session.lockdown" />
         <PatrolPanel :guards="session.guards" />
         <EventLog :events="session.log" />
       </aside>

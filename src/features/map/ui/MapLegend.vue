@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Cpu, Flag, Radio } from "lucide-vue-next";
+import { Cpu, Flag, Radio, DoorClosed } from "lucide-vue-next";
 import { terrainRules } from "../model/terrain";
 </script>
 
@@ -10,6 +10,7 @@ import { terrainRules } from "../model/terrain";
     <li><i class="legend-token sight-token" />视野</li>
     <li><i class="legend-token metal" />{{ terrainRules.metal.label }}</li>
     <li><i class="legend-token mat" />{{ terrainRules.mat.label }}</li>
+    <li><DoorClosed />受控门</li>
     <li><Cpu />档案核心</li>
     <li><Flag />撤离点</li>
     <li><Radio />调查点</li>

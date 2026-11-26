@@ -1,6 +1,6 @@
 import type { Cell, Direction } from "./grid";
 
-export type Terrain = "floor" | "wall" | "shelf" | "metal" | "mat";
+export type Terrain = "floor" | "wall" | "shelf" | "metal" | "mat" | "door";
 
 export interface GuardRoute {
   readonly id: string;
